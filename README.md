@@ -1,3 +1,17 @@
+# Reproducer: `performance.now` of `@react-native/jest-preset` retains every scheduler call
+
+`@react-native/jest-preset` defines `performance.now` as `jest.fn(Date.now)`. React's scheduler calls it on every work loop iteration, and the mock records every call until the test file ends.
+
+```sh
+cd ReproducerApp
+yarn install
+yarn jest __tests__/PerformanceNow.test.tsx
+```
+
+The test renders a component that re-renders every 16 ms, advances fake timers by one minute, then prints and checks how many calls the preset's mock has recorded. With `react-native@0.89.1` it fails with about 135,000 recorded calls.
+
+---
+
 # React Native Reproducer
 
 > [!IMPORTANT]  
